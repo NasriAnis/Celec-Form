@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CELEC — Inscription</title>
+  <link rel="icon" href="/icon/celec_icon.jpeg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <img src="/icon/celec_icon.jpeg" alt="CELEC" class="logo">
+    <h1>Inscription</h1>
+
+    <form id="form">
+      <div class="row">
+        <label>Nom<input name="nom" required></label>
+        <label>Prénom<input name="prenom" required></label>
+      </div>
+
+      <label>Discord username<input name="discord" required></label>
+
+      <label>Niveau
+        <select name="niveau" required>
+          <option value="" disabled selected>Choisir…</option>
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Expert</option>
+          <option>Supreme</option>
+        </select>
+      </label>
+
+      <label>Portfolio / GitHub<input name="links" type="url" placeholder="https://github.com/…"></label>
+
+      <fieldset>
+        <legend>Domaines d'intérêt</legend>
+        <div class="chips">
+          <label><input type="checkbox" name="domains" value="Frontend"><span>Frontend</span></label>
+          <label><input type="checkbox" name="domains" value="Backend"><span>Backend</span></label>
+          <label><input type="checkbox" name="domains" value="Cybersecurity"><span>Cybersecurity</span></label>
+          <label><input type="checkbox" name="domains" value="Mobile"><span>Mobile</span></label>
+          <label><input type="checkbox" name="domains" value="AI / Data"><span>AI / Data</span></label>
+          <label><input type="checkbox" name="domains" value="DevOps"><span>DevOps</span></label>
+          <label><input type="checkbox" name="domains" value="Embedded"><span>Embedded</span></label>
+          <label><input type="checkbox" name="domains" value="UI/UX"><span>UI/UX</span></label>
+        </div>
+      </fieldset>
+
+      <button type="submit">Envoyer</button>
+      <p id="msg"></p>
+    </form>
+  </main>
+  <script src="/static/script.js"></script>
+</body>
+</html>
