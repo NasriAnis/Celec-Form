@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 
@@ -7,7 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 BASE = Path(__file__).parent
-DB = BASE / "data.db"
+DB = Path(os.getenv("DB_PATH", BASE / "data.db"))
+DB.parent.mkdir(parents=True, exist_ok=True)
 
 with sqlite3.connect(DB) as con:
     con.execute("""CREATE TABLE IF NOT EXISTS participants (
