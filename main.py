@@ -61,7 +61,6 @@ def get_participants():
         for row in rows
     ]
 
-
 @app.get("/")
 def index():
     return FileResponse(BASE / "frontend" / "index.html")
