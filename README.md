@@ -1,21 +1,20 @@
 # CELEC — Registration Form
 
-A minimal registration form. Participants fill in their info and it's saved to a local SQLite database.
+A minimal registration form. Participants fill in their info and it's saved to a MongoDB database (MongoDB Atlas).
 
 - **Frontend:** plain HTML / CSS / JS
 - **Backend:** FastAPI
-- **Database:** SQLite (`data.db`, created automatically)
+- **Database:** MongoDB Atlas (database `celec`, collection `participants`)
 
 ## Project layout
 
 ```
 web_form/
-├── main.py              # FastAPI app: serves the page + POST /api/participants
-├── requirements.txt     # fastapi, uvicorn
+├── main.py              # FastAPI app: serves the page + the API
+├── requirements.txt     # fastapi, uvicorn, pymongo
 ├── Dockerfile           # container image
-├── docker-compose.yml   # run with one command, DB kept in ./data
-├── data.db              # SQLite database (created on first run)
-├── .venv/               # local virtual environment
+├── docker-compose.yml   # run with Docker in one command
+├── .venv/               # local virtual environment (not committed)
 ├── icon/
 │   └── celec_icon.jpeg  # logo
 └── frontend/
@@ -24,7 +23,33 @@ web_form/
     └── script.js        # sends the form to the backend
 ```
 
-## Setup
+## API
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/` | The form page |
+| `POST` | `/api/participants` | Saves a participant, replies `{"ok": true}` |
+| `GET` | `/api/participants` | Returns all participants as JSON, oldest first |
+
+The form shows "Merci ! Ton inscription a été enregistrée." only when the server confirms the entry was saved; otherwise it shows an error.
+
+> ⚠️ `GET /api/participants` has no password: anyone who knows the URL can read all submissions. Protect or remove it before sharing the site publicly.
+
+## Database setup (MongoDB Atlas)
+
+1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas).
+2. **Database & Network Access → Database Users:** create a user with read/write access. Use a password with letters and numbers only (special characters like `@ : / ? #` break the connection string).
+3. **Database & Network Access → IP Access List:** add `0.0.0.0/0` (needed for Vercel, which has no fixed IP).
+4. **Connect → Drivers → Python:** copy the connection string and replace `<db_password>` with the real password:
+   ```
+   mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/
+   ```
+
+The app reads this string from the `MONGODB_URI` environment variable. **Never put it in the code or commit it** — `.env` files are git-ignored for this reason.
+
+The database and collection are created automatically on the first submission.
+
+## Run locally
 
 Everything stays inside this folder (local venv, nothing installed system-wide).
 
@@ -32,41 +57,31 @@ Everything stays inside this folder (local venv, nothing installed system-wide).
 cd web_form
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-```
 
-## Run
-
-```bash
+export MONGODB_URI='mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/'
 .venv/bin/uvicorn main:app --reload
 ```
 
 Open http://localhost:8000
 
-To make it reachable from other devices on your network:
+## Deploy on Vercel
+
+1. Import the GitHub repo in Vercel. Leave **Build Command**, **Output Directory** and **Install Command** empty — Vercel detects FastAPI from `requirements.txt` and `main.py`.
+2. **Settings → Environment Variables:** add `MONGODB_URI` with your connection string.
+3. Redeploy (environment variables only apply to new deployments).
+
+Vercel doesn't use the `Dockerfile`; it runs `main.py` directly.
+
+## Deploy with Docker (any server)
+
+Needs Docker with the Compose plugin.
 
 ```bash
-.venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
-```
-
-## Deploy with Docker
-
-You need Docker with the Compose plugin installed on the server (`docker compose version` should work).
-
-### First start
-
-```bash
-cd web_form
+export MONGODB_URI='mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/'
 docker compose up -d --build
 ```
 
-- `--build` builds the image from the `Dockerfile`
-- `-d` runs it in the background
-
-Open http://localhost:8000 (or `http://<server-ip>:8000` from another machine).
-
-The database is stored in `./data/data.db` on the host, so it survives restarts and rebuilds. To keep entries from a local run, copy your `data.db` to `data/data.db` before the first start.
-
-### Everyday commands
+Open http://localhost:8000 (or `http://<server-ip>:8000`).
 
 | What | Command |
 |---|---|
@@ -74,38 +89,28 @@ The database is stored in `./data/data.db` on the host, so it survives restarts 
 | Follow the logs | `docker compose logs -f` |
 | Restart | `docker compose restart` |
 | Stop | `docker compose down` |
-| Start again (no changes) | `docker compose up -d` |
 | Apply code changes | `docker compose up -d --build` |
 
-### Change the port
+To serve on another port, change the left side of `"8000:8000"` in `docker-compose.yml` (e.g. `"80:8000"`).
 
-Edit `docker-compose.yml` and change the left side of the port mapping, e.g. to serve on port 80:
+## Viewing submissions
 
-```yaml
-    ports:
-      - "80:8000"
-```
+- **Browser:** open `/api/participants` on your site, e.g. http://localhost:8000/api/participants
+- **Atlas:** Data Explorer → `celec` → `participants`
 
-Then run `docker compose up -d`.
+Each entry looks like:
 
-### View submissions
-
-From the host:
-
-```bash
-sqlite3 data/data.db "select * from participants;"
-```
-
-Or from inside the container (no sqlite3 needed on the host):
-
-```bash
-docker compose exec web python -c "import sqlite3;[print(r) for r in sqlite3.connect('/app/data/data.db').execute('select * from participants')]"
-```
-
-### Back up the database
-
-```bash
-cp data/data.db data/backup-$(date +%F).db
+```json
+{
+  "_id": "6763f1...",
+  "nom": "Ali",
+  "prenom": "B",
+  "discord": "ali#2",
+  "niveau": "Beginner",
+  "links": "https://github.com/ali",
+  "domains": ["Frontend", "Backend"],
+  "created_at": "2026-12-19T21:10:00"
+}
 ```
 
 ## Form fields
@@ -119,19 +124,3 @@ cp data/data.db data/backup-$(date +%F).db
 | Domaines d'intérêt | yes (at least one) | Frontend, Backend, Cybersecurity, Mobile, AI / Data, DevOps, Embedded, UI/UX |
 
 To change the domain list, edit the checkboxes in `frontend/index.html`.
-
-## Viewing submissions
-
-All entries are in the `participants` table of `data.db`:
-
-```bash
-.venv/bin/python -c "import sqlite3;[print(r) for r in sqlite3.connect('data.db').execute('select * from participants')]"
-```
-
-Or with the sqlite3 CLI:
-
-```bash
-sqlite3 data.db "select * from participants;"
-```
-
-Columns: `id, nom, prenom, discord, niveau, links, domains, created_at`. The `domains` column holds the chosen domains as one comma-separated string.

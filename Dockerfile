@@ -8,6 +8,5 @@ COPY main.py .
 COPY frontend frontend
 COPY icon icon
 
-ENV DB_PATH=/app/data/data.db
 EXPOSE 8000
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

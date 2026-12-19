@@ -3,6 +3,6 @@ services:
     build: .
     ports:
       - "8000:8000"
-    volumes:
-      - ./data:/app/data
+    environment:
+      - MONGODB_URI=${MONGODB_URI}
     restart: unless-stopped
