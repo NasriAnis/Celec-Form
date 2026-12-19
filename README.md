@@ -16,7 +16,7 @@ web_form/
 ├── docker-compose.yml   # run with Docker in one command
 ├── .venv/               # local virtual environment (not committed)
 ├── icon/
-│   └── celec_icon.jpeg  # logo
+│   └── image.png        # logo
 └── frontend/
     ├── index.html       # the form
     ├── style.css        # white + blue styling
