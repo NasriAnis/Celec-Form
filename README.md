@@ -29,11 +29,8 @@ web_form/
 |---|---|---|
 | `GET` | `/` | The form page |
 | `POST` | `/api/participants` | Saves a participant, replies `{"ok": true}` |
-| `GET` | `/api/participants` | Returns all participants as JSON, oldest first |
 
 The form shows "Merci ! Ton inscription a été enregistrée." only when the server confirms the entry was saved; otherwise it shows an error.
-
-> ⚠️ `GET /api/participants` has no password: anyone who knows the URL can read all submissions. Protect or remove it before sharing the site publicly.
 
 ## Database setup (MongoDB Atlas)
 

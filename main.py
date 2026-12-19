@@ -34,9 +34,9 @@ def create(p: Participant):
     return {"ok": True}
 
 
-@app.get("/api/participants")
-def get_participants():
-    return [{**d, "_id": str(d["_id"])} for d in participants.find().sort("created_at", 1)]
+# @app.get("/api/participants")
+# def get_participants():
+#     return [{**d, "_id": str(d["_id"])} for d in participants.find().sort("created_at", 1)]
 
 
 @app.get("/")
