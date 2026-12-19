@@ -45,6 +45,22 @@ def create(p: Participant):
         )
     return {"ok": True}
 
+@app.get("/api/participants")
+def get_participants():
+    with sqlite3.connect(DB) as con:
+        con.row_factory = sqlite3.Row
+        rows = con.execute(
+            "SELECT id, nom, prenom, discord, niveau, links, domains, created_at "
+            "FROM participants ORDER BY id"
+        ).fetchall()
+    return [
+        {
+            **dict(row),
+            "domains": row["domains"].split(", ") if row["domains"] else [],
+        }
+        for row in rows
+    ]
+
 
 @app.get("/")
 def index():
